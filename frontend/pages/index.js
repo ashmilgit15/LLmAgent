@@ -11,6 +11,7 @@ export default function Home() {
   const [response, setResponse] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [touchDebug, setTouchDebug] = useState(''); // For debugging mobile touches
 
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
 
@@ -28,6 +29,7 @@ export default function Home() {
       return;
     }
 
+    setTouchDebug('Send button clicked at ' + new Date().toLocaleTimeString());
     setResponse('');
     setError('');
     setLoading(true);
@@ -65,7 +67,13 @@ export default function Home() {
     }
   };
 
-  const handleClear = () => {
+  const handleClear = (e) => {
+    // Prevent any form submission or event bubbling
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setTouchDebug('Clear button clicked at ' + new Date().toLocaleTimeString());
     setPrompt('');
     setResponse('');
     setError('');
@@ -76,7 +84,9 @@ export default function Home() {
       <Head>
         <title>LLM Model Selector</title>
         <meta name="description" content="Mobile-responsive LLM selection interface" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
@@ -115,12 +125,16 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={loading || !prompt.trim()}
-                  className="flex-1 py-3 px-6 text-sm sm:text-base font-semibold text-white 
+                  className="flex-1 py-3 px-6 min-h-[48px] text-sm sm:text-base font-semibold text-white 
                            bg-blue-600 rounded-xl shadow-md
                            hover:bg-blue-700 active:bg-blue-800
                            disabled:bg-gray-300 disabled:cursor-not-allowed
-                           transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                           transition-colors duration-200
+                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                           touch-manipulation select-none cursor-pointer
+                           relative z-10"
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                  aria-label="Send prompt"
                 >
                   {loading ? 'Sending...' : 'Send'}
                 </button>
@@ -128,12 +142,16 @@ export default function Home() {
                   type="button"
                   onClick={handleClear}
                   disabled={loading}
-                  className="py-3 px-6 text-sm sm:text-base font-semibold text-gray-700 
+                  className="py-3 px-6 min-h-[48px] text-sm sm:text-base font-semibold text-gray-700 
                            bg-gray-100 rounded-xl shadow-md
                            hover:bg-gray-200 active:bg-gray-300
                            disabled:bg-gray-50 disabled:cursor-not-allowed
-                           transition-all duration-200
-                           focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                           transition-colors duration-200
+                           focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
+                           touch-manipulation select-none cursor-pointer
+                           relative z-10"
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                  aria-label="Clear prompt and response"
                 >
                   Clear
                 </button>
@@ -150,6 +168,13 @@ export default function Home() {
                 loading={loading}
                 modelName={modelNames[selectedModel]}
               />
+            </div>
+          )}
+
+          {/* Debug info - remove in production */}
+          {touchDebug && (
+            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-yellow-800">
+              Debug: {touchDebug}
             </div>
           )}
         </div>
